@@ -32,6 +32,8 @@
 | `server.js`, `package.json` | Optional backend (lock code, prompt counter, AI key) | ✅ upload (contains no secrets) |
 | `.env.example`, `.gitignore`, `README.md` | Template, safety list, this guide | ✅ upload |
 | `Elvian-Hotkeys.ahk` | Optional Windows script for global shortcuts (see section 9) | ✅ upload (edit your address first) |
+| `LICENSE.md`, `SECURITY.md`, `THIRD-PARTY-NOTICES.md` | Licence, security reporting, credits | ✅ upload |
+| `profile/README.md`, `profile/banner.svg` | Your GitHub **profile page** (goes in a separate repository, see section 11) | ✅ upload to the profile repo |
 | **`.env`** | **Your secrets** (lock-code hash, backend settings) | ❌ **NEVER** |
 | `state.json` | Backend counters (auto-created) | ❌ never (ignored) |
 
@@ -165,3 +167,19 @@ A website or installed web app **cannot** register keys for the whole computer. 
 
 ## 10. Graphs and pictures
 Every graph and chart has **Copy** and **Export PNG**. Export lets you choose the size (up to 3600 × 1920), a dark glowing or a light print-friendly style, a title, axis names, the scale and the equation legend.
+
+## 11. GitHub profile page (elvianofficials-netizen)
+GitHub shows a special README on your profile when a **public repository has exactly the same name as your username**.
+1. Create a new public repository named `elvianofficials-netizen`.
+2. Upload `profile/README.md` as **README.md** and `profile/banner.svg` as **banner.svg** (same folder).
+3. Open your profile — the royal banner, badges and sections appear. Pin the Elvian repository (Profile → Customize your pins).
+4. In the Elvian repository: Settings → set the description and topics; Settings → Code security → turn on **Private vulnerability reporting**, **Secret scanning** with push protection and **Dependabot alerts**; Settings → General → Social preview → upload `assets/icons/icon-512.png`.
+5. In `profile/README.md` replace `REPO` and remove the comment marks to show the live link.
+
+## 12. Legal and compliance notes
+*This is a practical checklist, not legal advice. Have a lawyer review it before offering Elvian commercially or to a wider audience.*
+**Built in:** an 18+ confirmation and a plain-language consent notice before first use (versioned, withdrawable); Privacy Policy and Terms written for India's DPDP Act, 2023 and, where relevant, GDPR; download / delete / withdraw controls in Settings → Privacy; AI-use disclosure and AI-generated picture labels; credits for Wikipedia (CC BY-SA), Wikimedia Commons (per-file licence) and Open-Meteo (CC BY); no tracking, no ads, no third-party web fonts; open-source licence notices; no children's data by design.
+**You must still do:** (1) in Google Cloud Console → OAuth consent screen, enter the links to `privacy.html` and `terms.html` and your contact details; (2) add a dedicated contact e-mail address to the policies when you have one; (3) respond to access, deletion and complaint requests within the times stated; (4) keep `.env` secrets private and rotate keys if they leak; (5) tell users if the policy changes and let the consent notice version (`legal.v` in `e-ELVIAN.html`) change so they agree again; (6) if you add payments, advertising or analytics, update the policies first.
+
+## 13. Account and backend diagnostics
+Open **Settings → Account and backend** in Elvian. It shows whether the backend is reachable, whether the AI runs through it, whether prompt limits and Google sync are ready, where data is stored and when the last sync happened, with **Test connection** and **Sync now** buttons. Values you type into `gid:''` and `backend:''` at the top of `e-ELVIAN.html` now apply even on devices that already have older saved settings. `ALLOWED_ORIGIN` may list several addresses separated by commas (for example your site and `http://localhost:5500` for testing). If the backend is down, Elvian falls back to calling the AI directly instead of stopping.

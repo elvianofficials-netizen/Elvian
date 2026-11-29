@@ -13,7 +13,7 @@ const http = require('http'), crypto = require('crypto'), fs = require('fs'), pa
 try { for (const l of fs.readFileSync(path.join(__dirname, '.env'), 'utf8').split(/\r?\n/)) {
   const m = l.match(/^\s*([A-Z0-9_]+)\s*=\s*(.*?)\s*$/); if (m && !l.trim().startsWith('#') && !(m[1] in process.env)) process.env[m[1]] = m[2].replace(/^["']|["']$/g, '');
 } } catch {}
-const E = process.env, PORT = +E.PORT || 8787, ORIGIN = E.ALLOWED_ORIGIN || '', LIMIT = +E.CHAT_LIMIT || 50, MAX = 4e6, FILE = path.join(__dirname, 'state.json');
+const E = process.env, PORT = +E.PORT || 8787, ORIGIN = (E.ALLOWED_ORIGIN || '').split(',')[0].trim(), ORIGINS = (E.ALLOWED_ORIGIN || '').split(',').map(x => x.trim()).filter(Boolean), LIMIT = +E.CHAT_LIMIT || 50, MAX = 4e6, FILE = path.join(__dirname, 'state.json');
 
 if (process.argv[2] === '--hash') {
   const salt = crypto.randomBytes(16).toString('hex');
@@ -82,14 +82,14 @@ const validId = id => typeof id === 'string' && /^[a-z0-9]{6,40}$/.test(id);
 
 http.createServer(async (req, res) => {
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
-  const h = { 'Access-Control-Allow-Origin': ORIGIN, Vary: 'Origin', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'POST,GET,PUT,DELETE,OPTIONS',
+  const reqOrigin = req.headers.origin, h = { 'Access-Control-Allow-Origin': reqOrigin && ORIGINS.includes(reqOrigin) ? reqOrigin : ORIGIN, Vary: 'Origin', 'Access-Control-Allow-Headers': 'Content-Type, Authorization', 'Access-Control-Allow-Methods': 'POST,GET,PUT,DELETE,OPTIONS',
     'Access-Control-Expose-Headers': 'X-Prompts-Used', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' };
   const json = (c, o) => { res.writeHead(c, { ...h, 'Content-Type': 'application/json' }); res.end(JSON.stringify(o)); };
   try {
-    if (req.headers.origin && req.headers.origin !== ORIGIN) return json(403, { error: 'forbidden' });
+    if (req.headers.origin && !ORIGINS.includes(req.headers.origin)) return json(403, { error: 'forbidden origin' });
     if (req.method === 'OPTIONS') { res.writeHead(204, h); return res.end(); }
     const url = (req.url || '').split('?')[0];
-    if (req.method === 'GET' && url === '/api/health') return json(200, { ok: true });
+    if (req.method === 'GET' && url === '/api/health') return json(200, { ok: true, proxy: !!E.LLM_URL, auth: !!(GID && SESSION_SECRET), sync: !!(GID && SESSION_SECRET && DATA_KEY), storage: E.UPSTASH_REDIS_REST_URL ? 'upstash' : 'files', limit: LIMIT, cooldownHours: COOLDOWN / 36e5, refill: REFILL });
     if (req.method === 'GET' && url === '/') { res.writeHead(200, { ...h, 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Elvian backend is running.'); }
     if (url === '/api/sync') {   // chats of a signed-in Google account (end-to-end encrypted at rest)
       if (!['GET', 'PUT', 'DELETE'].includes(req.method)) return json(405, { error: 'method not allowed' });
@@ -127,6 +127,11 @@ http.createServer(async (req, res) => {
       if (url === '/api/unlock') { s.cap += LIMIT; s.locked = false; s.lockedAt = 0; } else { s.locked = true; s.lockedAt = 0; }
       save(); return json(200, { ok: true, ...lockInfo(s) });
     }
+    if (url === '/api/prompt') {   // counts one prompt when the AI is called directly from the browser
+      if (!allow(ip, 'chat', 20, 6e4) || !allow(ip, 'day', 600, 864e5)) return json(429, { error: 'rate limit' });
+      if (s.locked || s.n >= s.cap) { s.locked = true; if (!s.lockedAt && s.n >= s.cap) s.lockedAt = Date.now(); save(); return json(423, { error: 'locked', ...lockInfo(s) }); }
+      s.n++; save(); return json(200, lockInfo(s));
+    }
     if (url === '/api/chat') {
       if (!E.LLM_URL) return json(501, { error: 'LLM_URL not configured' });
       if (!allow(ip, 'chat', 20, 6e4) || !allow(ip, 'day', 400, 864e5)) return json(429, { error: 'rate limit' });
@@ -153,3 +158,6 @@ http.createServer(async (req, res) => {
 // (Render sets RENDER_EXTERNAL_URL automatically; elsewhere set KEEP_ALIVE_URL to your service address.)
 const SELF = String(E.KEEP_ALIVE_URL || E.RENDER_EXTERNAL_URL || '').replace(/\/+$/, '');
 if (SELF) setInterval(() => { fetch(SELF + '/api/health', { signal: AbortSignal.timeout(20000) }).catch(() => {}); }, 10 * 60 * 1000);
+
+process.on('unhandledRejection', e => console.error('unhandled', e && e.message));
+process.on('uncaughtException', e => console.error('uncaught', e && e.message));
