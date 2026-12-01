@@ -183,3 +183,11 @@ GitHub shows a special README on your profile when a **public repository has exa
 
 ## 13. Account and backend diagnostics
 Open **Settings → Account and backend** in Elvian. It shows whether the backend is reachable, whether the AI runs through it, whether prompt limits and Google sync are ready, where data is stored and when the last sync happened, with **Test connection** and **Sync now** buttons. Values you type into `gid:''` and `backend:''` at the top of `e-ELVIAN.html` now apply even on devices that already have older saved settings. `ALLOWED_ORIGIN` may list several addresses separated by commas (for example your site and `http://localhost:5500` for testing). If the backend is down, Elvian falls back to calling the AI directly instead of stopping.
+
+## 14. Creating documents, pictures and QR codes
+- **PowerPoint:** ask “make a ppt on …”. Slides can be bullets (with a Wikipedia photo if you allow it), two columns, cards, stat numbers, native charts, tables, timelines, process steps, quotes, maths graphs (drawn by Elvian's own graph engine), diagrams and section dividers; an agenda, speaker notes and a closing slide are added. Themes: Royal, Ocean, Forest, Sunset, Light (say “light theme”). Needs the *Extra tools* choice (downloads PptxGenJS 4.0.1 from jsDelivr).
+- **Word / PDF:** cover page, contents, headings, bullet and numbered lists, tables, callouts, charts, graphs, diagrams, captions and page numbers. The Word file is built by Elvian itself. For PDF use **Save as PDF** in the print window.
+- **Excel:** real formulas, number formats (including ₹), frozen header, filters, totals row and native bar/line/pie charts; built by Elvian itself.
+- **Diagrams:** flowcharts, mind maps, cycles, trees, timelines and comparison cards; download as PNG or SVG.
+- **QR studio:** own QR encoder, no outside library. Types: link/text, Wi-Fi, contact card, email, SMS, phone, location, calendar event, UPI payment, WhatsApp; styles, colours, logo, PNG/SVG.
+- After updating files on GitHub, hard-refresh once (Ctrl+F5); the service worker cache is now `elvian-v3`.

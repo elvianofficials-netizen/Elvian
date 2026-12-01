@@ -16,8 +16,8 @@ Elvian loads the following open-source components from public code delivery netw
 | [GSAP](https://gsap.com/) | Animations | GreenSock Standard "no charge" licence |
 | [PDF.js](https://mozilla.github.io/pdf.js/) | Reading PDF files | Apache-2.0 |
 | [Tesseract.js](https://tesseract.projectnaptha.com/) | Reading text inside pictures | Apache-2.0 |
-| [PptxGenJS](https://gitbrent.github.io/PptxGenJS/) | Creating PowerPoint files | MIT |
-| [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) | QR codes | MIT |
+| [PptxGenJS](https://gitbrent.github.io/PptxGenJS/) 4.0.1 | Creating PowerPoint files | MIT |
+| Elvian QR encoder | QR codes (own code that follows the public ISO/IEC 18004 standard) | MIT, as part of Elvian |
 | [Pyodide](https://pyodide.org/) | Running Python in the browser | MPL-2.0 |
 | [Google Identity Services](https://developers.google.com/identity) | Sign in with Google | Google APIs Terms of Service |
 
